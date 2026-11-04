@@ -125,7 +125,7 @@ summary{cursor:pointer;font-weight:600}
 <div class="bk" id="bk"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendEmailVerification,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInAnonymously,signOut,sendEmailVerification,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const fb=initializeApp({
@@ -148,7 +148,7 @@ function setShell(u,role){
   shell.className='shell';
   const side=document.getElementById('side'),tb=document.getElementById('topbar');side.textContent='';tb.textContent='';
   const br=el('div','brand');br.appendChild(el('div','logo','📋'));br.appendChild(el('span','','متابعة المناديب'));side.appendChild(br);
-  const items=role==='admin'?[['dash','🏠','لوحة التحكم',()=>adminView(u)],['reps','👥','المناديب والبحث',()=>repsView(u)],['report','📊','تقرير فترة',()=>reportView(u)],['export','📤','سحب الحضور وحالة بكرا',()=>exportView(u)],['cmp','📁','مقارنة بملف Excel',()=>compareView(u)],['payroll','💳','مقارنة شيت المرتبات',()=>payrollView(u)],['score','📈','السكور كارد',()=>scoreView(u)],['inbox','💡','الاقتراحات والترشيحات',()=>inboxView(u)],['pricing','💰','المناطق والتسعير',()=>pricingView(u)],['jobs','🧾','صفحة التوظيف والتسعير',()=>jobsAdminView(u)]]
+  const items=role==='admin'?[['dash','🏠','لوحة التحكم',()=>adminView(u)],['reps','👥','المناديب والبحث',()=>repsView(u)],['report','📊','تقرير فترة',()=>reportView(u)],['export','📤','سحب الحضور وحالة بكرا',()=>exportView(u)],['cmp','📁','مقارنة بملف Excel',()=>compareView(u)],['payroll','💳','مقارنة شيت المرتبات',()=>payrollView(u)],['score','📈','السكور كارد',()=>scoreView(u)],['inbox','💡','الاقتراحات والترشيحات',()=>inboxView(u)],['apps','📝','طلبات التوظيف',()=>applicationsView(u)],['applyset','🛂','إعدادات التقديم',()=>applyAdminView(u)],['pricing','💰','المناطق والتسعير',()=>pricingView(u)],['jobs','🧾','صفحة التوظيف والتسعير',()=>jobsAdminView(u)]]
     :role==='rep'?[['today','📝','تسجيل اليوم',()=>repView(u)],['suggest','💡','اقتراحات وترشيح',()=>suggestView(u)],['acct','🗂️','حسابي وسجلاتي',()=>accountView(u.uid,u.displayName||u.email,()=>repView(u))]]:[];
   items.forEach(i=>{const b=el('button','nav');b.dataset.k=i[0];b.appendChild(el('span','',i[1]));b.appendChild(el('span','',i[2]));b.onclick=()=>{closeSide();i[3]()};side.appendChild(b)});
   const lo=el('button','nav');lo.style.marginTop='auto';lo.appendChild(el('span','','🚪'));lo.appendChild(el('span','','تسجيل الخروج'));lo.onclick=()=>signOut(auth);side.appendChild(lo);
@@ -172,7 +172,7 @@ const today=iso(new Date());
 function clear(){unsubs.forEach(f=>f());unsubs=[];app.textContent=''}
 function header(title,sub){const t=el('div','pagehead'),l=el('div');t.appendChild(el('div','pico','📋'));l.appendChild(el('h1','',title));l.appendChild(el('div','sub',sub));t.appendChild(l);app.appendChild(t)}
 function iconFor(lbl){
-  const M=[['إجمالي','👥','var(--pri)'],['أجر','💵','var(--ok)'],['المجموع','🧮','var(--pri)'],['منتور','🛡️','var(--info)'],['محتاجين تحسين','🛠️','var(--bad)'],['للمتابعة','👀','var(--warn)'],['ممتازين','🌟','var(--ok)'],['شكاوى','📣','var(--bad)'],['DCR','📦','var(--ok)'],['الالتزام','🧭','var(--info)'],['مناديب','👥','var(--pri)'],['مطابق','✔️','var(--ok)'],['زيادة','➕','var(--info)'],['ناقص','⚠️','var(--bad)'],['غياب','❌','var(--bad)'],['غايب','❌','var(--bad)'],['أيدل','⏸️','var(--warn)'],['إجازة','🏖️','var(--info)'],['إجازات','🏖️','var(--info)'],['سلف','💰','var(--warn)'],['أنهى','🏁','var(--ok)'],['أنهوا','🏁','var(--ok)'],['حضور','✅','var(--ok)'],['حضروا','✅','var(--ok)'],['حضر','✅','var(--ok)']];
+  const M=[['إجمالي','👥','var(--pri)'],['أجر','💵','var(--ok)'],['المجموع','🧮','var(--pri)'],['منتور','🛡️','var(--info)'],['طلبات','📝','var(--pri)'],['قايمة انتظار','⏳','var(--mut)'],['اتواصلنا','💬','var(--warn)'],['مقبول','✅','var(--ok)'],['مرفوض','⛔','var(--bad)'],['جديد','🆕','var(--info)'],['محتاجين تحسين','🛠️','var(--bad)'],['للمتابعة','👀','var(--warn)'],['ممتازين','🌟','var(--ok)'],['شكاوى','📣','var(--bad)'],['DCR','📦','var(--ok)'],['الالتزام','🧭','var(--info)'],['مناديب','👥','var(--pri)'],['مطابق','✔️','var(--ok)'],['زيادة','➕','var(--info)'],['ناقص','⚠️','var(--bad)'],['غياب','❌','var(--bad)'],['غايب','❌','var(--bad)'],['أيدل','⏸️','var(--warn)'],['إجازة','🏖️','var(--info)'],['إجازات','🏖️','var(--info)'],['سلف','💰','var(--warn)'],['أنهى','🏁','var(--ok)'],['أنهوا','🏁','var(--ok)'],['حضور','✅','var(--ok)'],['حضروا','✅','var(--ok)'],['حضر','✅','var(--ok)']];
   return M.find(x=>lbl.includes(x[0]))||['','📊','var(--pri)']}
 function statCard(lbl,val){
   const m=iconFor(lbl),c=el('div','stat'),i=el('div','sinfo'),b=el('b','',val);b.style.color=m[2];if(String(val).indexOf('ج')>=0){b.style.fontSize='21px';b.style.whiteSpace='nowrap'}i.appendChild(b);i.appendChild(el('span','',lbl));
@@ -933,6 +933,7 @@ function jobsAdminView(u){
       const dl=el('button','sm','🗑 حذف');dl.onclick=()=>{J.rows.splice(i,1);draw()};g.appendChild(dl);c2.appendChild(g)});
     const ad=el('button','','➕ إضافة صف');ad.onclick=()=>{J.rows.push({zone:'',tier:'',vehicle:'سيدان',price:'',note:''});draw()};c2.appendChild(ad);box.appendChild(c2);
     const c3=el('div','card');c3.appendChild(el('h2','','رسالة واتساب للمرشح'));c3.appendChild(inp('اكتب {link} مكان رابط الصفحة','msg',true));box.appendChild(c3);
+    const sp=document.createElement('label');sp.style.cssText='display:flex;align-items:center;gap:8px;margin:10px 0';const spc=document.createElement('input');spc.type='checkbox';spc.style.cssText='width:auto;margin:0';spc.checked=!!J.showPrices;spc.onchange=()=>{J.showPrices=spc.checked};sp.appendChild(spc);sp.appendChild(document.createTextNode('اعرض جدول الأسعار للمتقدمين (الافتراضي: مخفي)'));c2.appendChild(sp);
     const sv=el('button','pri','حفظ');sv.style.cssText+='width:100%;padding:12px';
     sv.onclick=async()=>{msg.className='msg';msg.textContent='جاري الحفظ…';try{await setDoc(doc(db,'settings','jobs'),Object.assign({},J,{updatedAt:Date.now()}));msg.className='msg ok';msg.textContent='اتحفظ ✓'}catch(e){msg.className='msg err';msg.textContent='ما اتحفظش ('+(e.code||'')+')'}};
     box.appendChild(sv);box.appendChild(msg);
@@ -944,23 +945,105 @@ function jobsAdminView(u){
 
 /* ---------- صفحة التوظيف العامة (من غير تسجيل دخول) ---------- */
 async function jobsPublic(u){
-  clear();let J=null;
-  if(u){const b=el('button','sm','← رجوع');b.onclick=()=>{location.hash='';route(auth.currentUser)};app.appendChild(b)}
+  clear();let J=null,A=null;
   app.appendChild(el('p','sub','جاري التحميل…'));
   try{const sn=await getDoc(doc(db,'settings','jobs'));if(sn.exists())J=sn.data()}catch(e){}
+  try{const sn=await getDoc(doc(db,'settings','apply'));if(sn.exists())A=sn.data()}catch(e){}
   clear();
   if(u){const b=el('button','sm','← رجوع');b.style.marginBottom='10px';b.onclick=()=>{location.hash='';route(auth.currentUser)};app.appendChild(b)}
-  if(!J){app.appendChild(el('p','sub','الصفحة لسه ما اتجهزتش.'));return}
+  if(!J&&!A){app.appendChild(el('p','sub','الصفحة لسه ما اتجهزتش.'));return}
+  J=J||{};
   const c=el('div','card');
   if(J.image){const im=document.createElement('img');im.src=J.image;im.className='hero';c.appendChild(im)}
-  const h=el('h1','',J.title||'');h.style.fontSize='24px';c.appendChild(h);
+  const h=el('h1','',J.title||'التقديم على وظيفة مندوب شحن');h.style.fontSize='24px';c.appendChild(h);
   if(J.intro){const p=el('p','',J.intro);p.style.whiteSpace='pre-wrap';c.appendChild(p)}
   const rq=String(J.reqs||'').split('\n').map(x=>x.trim()).filter(Boolean);
   if(rq.length){c.appendChild(el('h2','','الشروط والمتطلبات'));const ul=document.createElement('ul');rq.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.appendChild(li)});c.appendChild(ul)}
   app.appendChild(c);
-  if((J.rows||[]).length)tableCard(app,'المناطق والتيرات والتسعير',['المنطقة','التير','العربية','السعر','ملاحظات'],J.rows.map(r=>[r.zone||'',r.tier||'',r.vehicle||'',r.price||'',r.note||'']));
+  if(J.showPrices&&(J.rows||[]).length)tableCard(app,'المناطق والتيرات والتسعير',['المنطقة','التير','العربية','السعر','ملاحظات'],J.rows.map(r=>[r.zone||'',r.tier||'',r.vehicle||'',r.price||'',r.note||'']));
+  if(A&&A.active!==false)await applyForm(app,A);
+  else if(A)app.appendChild(el('div','card',A.closedAll||'باب التقديم مقفول حالياً.'));
   const url=waLink(J.contact,'أنا مهتم بوظيفة مندوب الشحن');
-  if(url){const b=el('button','pri','📲 تواصل معانا على واتساب');b.style.cssText+='width:100%;padding:12px';b.onclick=()=>window.open(url,'_blank');app.appendChild(b)}
+  if(url){const b=el('button','','📲 تواصل معانا على واتساب');b.style.cssText+='width:100%;padding:12px;margin-top:10px';b.onclick=()=>window.open(url,'_blank');app.appendChild(b)}
+}
+
+/* ---------- نظام التقديم (للمرشحين) ---------- */
+const APP_KINDS=[['idf','صورة البطاقة (الوش)',true],['idb','صورة البطاقة (الضهر)',false],['dl','رخصة القيادة',true],['vl','رخصة السيارة',true]];
+function availFor(A,zone,veh){
+  const z=(A.zones||[]).find(x=>norm(x.name)===norm(zone));if(!z)return {ok:false,kind:'closed',note:''};
+  const v=(veh==='فان'?z.van:z.sedan)||{state:'closed'};let st=v.state||'closed';
+  if(st==='date'&&v.from&&v.from<=today)st='open';
+  if(st==='open')return {ok:true,kind:'open',note:v.note||''};
+  if(st==='date'&&v.from)return {ok:false,kind:'soon',from:v.from,note:v.note||''};
+  return {ok:false,kind:'closed',note:v.note||''}}
+async function applyForm(parent,A){
+  const me=auth.currentUser&&auth.currentUser.isAnonymous?auth.currentUser:null;let ex=null;
+  if(me){try{const sn=await getDoc(doc(db,'applications',me.uid));if(sn.exists())ex=sn.data()}catch(e){}}
+  const box=el('div');parent.appendChild(box);
+  const card=t=>{const c=el('div','card');if(t)c.appendChild(el('h2','',t));return c};
+  function done(){box.textContent='';const c=card('وصل طلبك ✓');c.appendChild(el('p','','اتسجل طلبك وأوراقك. هنراجع كل حاجة ونتواصل معاك على واتساب.'));box.appendChild(c)}
+  function reply(rec){
+    box.textContent='';const c=card('رد على طلبك'),yr=new Date().getFullYear(),carAge=rec.year?yr-rec.year:null;
+    const av={kind:rec.avail,from:rec.from,note:rec.availNote};
+    const L=(ok,t)=>{const d=el('div','msg '+(ok?'ok':'err'),(ok?'✅ ':'⛔ ')+t);d.style.fontSize='15px';c.appendChild(d)};
+    c.appendChild(el('div','sub','المنطقة: '+rec.zone+' · العربية: '+rec.vehicle+(rec.model?' ('+rec.model+(rec.year?' '+rec.year:'')+')':'')));
+    if(av.kind==='open')L(true,A.msgOpen||'المنطقة والعربية دي متاحة دلوقتي.');
+    else if(av.kind==='soon')L(false,(A.msgSoon||'المنطقة والعربية دي مش متاحة دلوقتي، وهتتفتح يوم {date}.').replace('{date}',av.from));
+    else L(false,A.msgClosed||'المنطقة والعربية دي مش متاحة حالياً.');
+    if(av.note)c.appendChild(el('div','note',av.note));
+    if(rec.vehicle==='سيدان'&&A.maxSedanAge)L(rec.carOK!==false,rec.carOK===false?'عمر العربية السيدان لازم يكون '+A.maxSedanAge+' سنين أو أقل (عربيتك '+carAge+' سنة).':'عمر العربية مناسب.');
+    if(A.minAge)L(rec.ageOK!==false,rec.ageOK===false?'الحد الأدنى للسن '+A.minAge+' سنة.':'السن مناسب.');
+    if(!rec.pass){c.appendChild(el('p','',rec.status==='غير مطابق'?(A.msgNo||'للأسف طلبك مش مطابق للشروط حالياً.'):(A.msgWait||'اتسجل طلبك في قايمة الانتظار، وهنتواصل معاك أول ما تتفتح.')));box.appendChild(c);return}
+    if(A.terms){const t=el('div','card',A.terms);t.style.whiteSpace='pre-wrap';t.style.background='var(--bg)';c.appendChild(t)}
+    const lb=document.createElement('label');lb.style.cssText='display:flex;gap:8px;align-items:center;margin:10px 0';const cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='width:auto;margin:0';lb.appendChild(cb);lb.appendChild(document.createTextNode('قرأت كل التفاصيل وموافق'));c.appendChild(lb);
+    const go=el('button','pri','كمّل وارفع الأوراق');go.style.cssText+='width:100%;padding:12px';go.disabled=true;cb.onchange=()=>{go.disabled=!cb.checked};go.onclick=()=>docs(rec);c.appendChild(go);box.appendChild(c)}
+  function docs(rec){
+    box.textContent='';const c=card('الأوراق المطلوبة');if(A.docsNote)c.appendChild(el('div','note',A.docsNote));
+    const D={},E={dl:'',vl:''},msg=el('div','msg err');
+    function slot(k,label,req){const w=el('div');w.style.cssText='margin-top:12px';w.appendChild(el('div','sub',label+(req?' (مطلوبة)':' (اختيارية)')));
+      const im=document.createElement('img');im.style.cssText='display:none;max-width:200px;border-radius:10px;margin:6px 0';w.appendChild(im);
+      const b=el('button','sm','📷 ارفع / صوّر');b.onclick=async()=>{const x=await pickImage(1100,0.6,false);if(x){D[k]=x;im.src=x;im.style.display='block';b.textContent='📷 غيّر الصورة'}};w.appendChild(b);c.appendChild(w)}
+    APP_KINDS.forEach(k=>slot(k[0],k[1],k[2]));
+    [['dl','تاريخ انتهاء رخصة القيادة'],['vl','تاريخ انتهاء رخصة السيارة']].forEach(f=>{const w=el('div');w.style.marginTop='12px';w.appendChild(el('div','sub',f[1]+' (مطلوب)'));const i=el('input');i.type='date';i.onchange=()=>{E[f[0]]=i.value};w.appendChild(i);c.appendChild(w)});
+    const go=el('button','pri','إرسال');go.style.cssText+='width:100%;padding:12px;margin-top:12px';
+    go.onclick=async()=>{msg.className='msg err';
+      for(const k of APP_KINDS)if(k[2]&&!D[k[0]]){msg.textContent='ارفع: '+k[1];return}
+      if(!E.dl||!E.vl){msg.textContent='اكتب تاريخ انتهاء الرخصتين.';return}
+      go.disabled=true;msg.className='msg';msg.textContent='جاري الإرسال…';
+      try{const uid=auth.currentUser.uid;for(const k of APP_KINDS){if(D[k[0]])await setDoc(doc(db,'appDocs',uid+'_'+k[0]),{appId:uid,kind:k[0],data:D[k[0]],at:Date.now()})}
+        await updateDoc(doc(db,'applications',uid),{stage:'docs',docsAt:Date.now(),dlExpiry:E.dl,vlExpiry:E.vl});done()}
+      catch(e){msg.className='msg err';msg.textContent='ما اتبعتش، جرب تاني.';go.disabled=false}};
+    c.appendChild(go);c.appendChild(msg);box.appendChild(c)}
+  function form(){
+    box.textContent='';const c=card('قدّم دلوقتي'),msg=el('div','msg err'),F={};
+    const inp=(k,ph,t)=>{const i=el('input');i.placeholder=ph;if(t){i.type=t;i.dir='ltr'}c.appendChild(i);F[k]=i;return i};
+    inp('name','الاسم بالكامل');inp('phone','رقم التليفون','tel');inp('whatsapp','رقم الواتساب (لو نفس الرقم سيبه فاضي)','tel');
+    const zs=document.createElement('select');zs.style.cssText=SELCSS;[['','اختار المنطقة اللي عايز تشتغل فيها']].concat((A.zones||[]).map(z=>[z.name,z.name])).forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];zs.appendChild(op)});c.appendChild(zs);
+    let veh='';const vr=el('div','row'),car=el('div');
+    ['سيدان','فان'].forEach(v=>{const b=el('button','',v);b.onclick=()=>{veh=v;[].forEach.call(vr.children,x=>x.className=x.textContent===v?'sel':'');car.style.display=v==='سيدان'?'block':'none'};vr.appendChild(b)});
+    const vh=el('div','sub','معاك عربية إيه؟');vh.style.margin='6px 0';c.appendChild(vh);c.appendChild(vr);
+    car.style.cssText='display:none;margin-top:8px';const model=el('input');model.placeholder='موديل العربية (مثال: هيونداي فيرنا)';const year=el('input');year.type='number';year.placeholder='سنة الصنع (مثال: 2018)';year.dir='ltr';car.appendChild(model);car.appendChild(year);c.appendChild(car);
+    const ag=el('input');ag.type='number';ag.placeholder='سنك';ag.dir='ltr';ag.style.marginTop='8px';c.appendChild(ag);F.age=ag;
+    inp('referrer','مين رشّحك؟ (اختياري)');
+    const hp=el('input');hp.style.cssText='position:absolute;left:-9999px;opacity:0';hp.tabIndex=-1;hp.autocomplete='off';c.appendChild(hp);
+    const lb=document.createElement('label');lb.style.cssText='display:flex;gap:8px;align-items:flex-start;margin:10px 0';const cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='width:auto;margin:4px 0 0';lb.appendChild(cb);
+    lb.appendChild(document.createTextNode('موافق إن بياناتي وصور أوراقي تُستخدم في دراسة طلب التوظيف بس.'));c.appendChild(lb);
+    const go=el('button','pri','كمّل');go.style.cssText+='width:100%;padding:12px';
+    go.onclick=async()=>{
+      if(hp.value)return;msg.className='msg err';
+      const nm=F.name.value.trim(),ph=F.phone.value.replace(/\D/g,''),wa=(F.whatsapp.value.replace(/\D/g,'')||ph),age=parseInt(F.age.value,10),yr=parseInt(year.value,10);
+      if(nm.length<3){msg.textContent='اكتب اسمك بالكامل.';return}if(ph.length<10){msg.textContent='اكتب رقم تليفون صحيح.';return}
+      if(!zs.value){msg.textContent='اختار المنطقة.';return}if(!veh){msg.textContent='اختار نوع العربية.';return}
+      if(veh==='سيدان'&&(!model.value.trim()||!(yr>1990&&yr<=new Date().getFullYear()+1))){msg.textContent='اكتب موديل العربية وسنة الصنع.';return}
+      if(!(age>=16&&age<=80)){msg.textContent='اكتب سنك.';return}if(!cb.checked){msg.textContent='لازم توافق على استخدام البيانات.';return}
+      if(auth.currentUser&&!auth.currentUser.isAnonymous){msg.textContent='انت داخل بحساب في الموقع. افتح الرابط من نافذة خاصة (Incognito) عشان تجرّب التقديم.';return}
+      go.disabled=true;msg.className='msg';msg.textContent='جاري الإرسال…';
+      const av=availFor(A,zs.value,veh),carOK=!(veh==='سيدان'&&A.maxSedanAge&&(new Date().getFullYear()-yr)>A.maxSedanAge),ageOK=!(A.minAge&&age<A.minAge),pass=av.ok&&carOK&&ageOK;
+      const rec={name:nm,phone:ph,whatsapp:wa,zone:zs.value,vehicle:veh,model:veh==='سيدان'?model.value.trim():'',year:veh==='سيدان'?yr:null,age:age,referrer:F.referrer.value.trim(),consent:true,avail:av.kind,availNote:av.note||'',from:av.from||'',pass:pass,carOK:carOK,ageOK:ageOK,status:pass?'جديد':(av.ok?'غير مطابق':'قايمة انتظار'),stage:'applied',at:Date.now()};
+      try{if(!auth.currentUser)await signInAnonymously(auth);await setDoc(doc(db,'applications',auth.currentUser.uid),rec);reply(rec)}
+      catch(e){msg.className='msg err';msg.textContent=/operation-not-allowed|admin-restricted/.test(e.code||'')?'التقديم لسه ما اتفعّلش من الإدارة.':'حصل خطأ، جرب تاني.';go.disabled=false}};
+    c.appendChild(go);c.appendChild(msg);box.appendChild(c)}
+  if(ex){if(ex.stage==='docs')done();else reply(ex)}else form();
 }
 
 /* ---------- اقتراحات وترشيح (للمندوب) ---------- */
@@ -1247,6 +1330,92 @@ function scoreView(u){
     const ex=el('button','','تصدير Excel (CSV)');ex.style.width='100%';ex.onclick=()=>csvSave('سكور-كارد.csv',[['TID','المندوب','المحطة','Delivered','DCR','DNR','RSA','STF','الفئة','ملاحظات']].concat(L.map(x=>[x.tid,x.name,x.st,x.del==null?'':x.del,x.dcr==null?'':r1(x.dcr),x.dnr==null?'':x.dnr,x.seq==null?'':r1(x.seq),x.stf==null?'':r1(x.stf),CN[x.cat],x.why.join(' / ')])));out.appendChild(ex)}
 }
 
+/* ---------- إعدادات التقديم والإتاحة (للمشرف) ---------- */
+const APPLY_DEF={active:true,zones:[],maxSedanAge:'',minAge:'',terms:'',msgOpen:'',msgSoon:'',msgClosed:'',msgWait:'',msgNo:'',closedAll:'',docsNote:'ارفع صور واضحة وكاملة للأوراق (البطاقة، رخصة القيادة، رخصة السيارة).',
+  tplContact:'صباح/مساء الخير {name}\nاستلمنا طلبك للتقديم على وظيفة مندوب شحن (منطقة {zone} - {vehicle}).\nهنراجع بياناتك وأوراقك ونرد عليك قريب.',
+  tplAccept:'مبروك {name} 🎉\nتم قبولك للعمل كمندوب شحن في منطقة {zone}.\nهنبعتلك تفاصيل الاستلام والتدريب.',
+  tplReject:'صباح/مساء الخير {name}\nشكراً لتقديمك. للأسف مش هنقدر نكمل معاك في الوقت الحالي، ويسعدنا تقديمك تاني لما تتفتح فرص جديدة.',
+  tplWait:'صباح/مساء الخير {name}\nاتسجل طلبك في قايمة الانتظار لمنطقة {zone}، وهنكلمك أول ما تتفتح.'};
+function applyAdminView(u){
+  clear();setActive('applyset');header('إعدادات التقديم','تحكم في المناطق وإتاحتها، والشروط، والردود اللي بتظهر للمتقدم');
+  let A=JSON.parse(JSON.stringify(APPLY_DEF));const box=el('div'),msg=el('div','msg');app.appendChild(box);
+  getDoc(doc(db,'settings','apply')).then(sn=>{if(sn.exists())A=Object.assign(A,sn.data());A.zones=A.zones||[]}).catch(()=>{}).then(draw);
+  function inp(c,label,key,multi,type){const w=el('div'),l=el('div','sub',label);l.style.margin='8px 0 4px';w.appendChild(l);
+    const i=multi?document.createElement('textarea'):el('input');if(multi)i.rows=3;if(type)i.type=type;i.style.cssText=SELCSS+(multi?';resize:vertical':'');i.value=A[key]==null?'':A[key];i.oninput=()=>{A[key]=type==='number'?(i.value===''?'':parseFloat(i.value)):i.value};w.appendChild(i);c.appendChild(w)}
+  function draw(){
+    box.textContent='';
+    const c0=el('div','card');c0.appendChild(el('h2','','باب التقديم'));
+    const lb=document.createElement('label');lb.style.cssText='display:flex;gap:8px;align-items:center';const cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='width:auto;margin:0';cb.checked=A.active!==false;cb.onchange=()=>{A.active=cb.checked};lb.appendChild(cb);lb.appendChild(document.createTextNode('باب التقديم مفتوح'));c0.appendChild(lb);
+    inp(c0,'رسالة لو الباب مقفول','closedAll',true);box.appendChild(c0);
+    const c1=el('div','card');c1.appendChild(el('h2','','شروط عامة'));inp(c1,'أقصى عمر للعربية السيدان بالسنين (فاضي = من غير حد)','maxSedanAge',false,'number');inp(c1,'أقل سن للمتقدم (فاضي = من غير حد)','minAge',false,'number');box.appendChild(c1);
+    const c2=el('div','card');c2.appendChild(el('h2','','المناطق والإتاحة'));c2.appendChild(el('div','note','لكل منطقة وعربية: متاح، أو مقفول، أو يتفتح في تاريخ معين (بيتفتح لوحده في اليوم ده). والملاحظة بتظهر للمتقدم في الرد.'));
+    A.zones.forEach((z,i)=>{const zc=el('div');zc.style.cssText='border-top:1px solid var(--bd);margin-top:12px;padding-top:10px';
+      const ni=el('input');ni.placeholder='اسم المنطقة';ni.value=z.name||'';ni.oninput=()=>{z.name=ni.value};zc.appendChild(ni);
+      [['sedan','سيدان'],['van','فان']].forEach(vk=>{z[vk[0]]=z[vk[0]]||{state:'closed',from:'',note:''};const v=z[vk[0]],g=el('div','jrow');
+        const st=document.createElement('select');st.style.cssText=SELCSS+';margin:0';[['open','متاح'],['closed','مقفول'],['date','يتفتح في تاريخ']].forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=vk[1]+': '+o[1];st.appendChild(op)});st.value=v.state||'closed';st.onchange=()=>{v.state=st.value;draw()};g.appendChild(st);
+        if(v.state==='date'){const d=el('input');d.type='date';d.value=v.from||'';d.onchange=()=>{v.from=d.value};g.appendChild(d)}
+        const n=el('input');n.placeholder='ملاحظة تظهر للمتقدم (اختياري)';n.value=v.note||'';n.oninput=()=>{v.note=n.value};g.appendChild(n);zc.appendChild(g)});
+      const dl=el('button','sm','🗑 حذف المنطقة');dl.onclick=()=>{A.zones.splice(i,1);draw()};zc.appendChild(dl);c2.appendChild(zc)});
+    const ad=el('button','','➕ إضافة منطقة');ad.style.marginTop='12px';ad.onclick=()=>{A.zones.push({name:'',sedan:{state:'closed',from:'',note:''},van:{state:'closed',from:'',note:''}});draw()};c2.appendChild(ad);box.appendChild(c2);
+    const c3=el('div','card');c3.appendChild(el('h2','','الردود اللي بتظهر للمتقدم'));c3.appendChild(el('div','note','سيب الخانة فاضية عشان تستخدم النص الافتراضي. في رد "يتفتح" اكتب {date} مكان التاريخ.'));
+    inp(c3,'لو المنطقة والعربية متاحة','msgOpen',true);inp(c3,'لو هتتفتح في تاريخ ({date})','msgSoon',true);inp(c3,'لو مقفولة','msgClosed',true);inp(c3,'لو اتسجل في قايمة الانتظار','msgWait',true);inp(c3,'لو مش مطابق للشروط','msgNo',true);
+    inp(c3,'اللي لازم يقراه قبل ما يوافق (الشروط، مواعيد الشغل، طريقة الدفع…)','terms',true);inp(c3,'تعليمات الأوراق','docsNote',true);box.appendChild(c3);
+    const c4=el('div','card');c4.appendChild(el('h2','','رسايل واتساب للمتقدمين'));c4.appendChild(el('div','note','المتغيرات: {name} {zone} {vehicle}'));
+    inp(c4,'رسالة التواصل','tplContact',true);inp(c4,'رسالة القبول','tplAccept',true);inp(c4,'رسالة الرفض','tplReject',true);inp(c4,'رسالة قايمة الانتظار','tplWait',true);box.appendChild(c4);
+    const sv=el('button','pri','حفظ');sv.style.cssText+='width:100%;padding:12px';
+    sv.onclick=async()=>{msg.className='msg';msg.textContent='جاري الحفظ…';const out=Object.assign({},A,{zones:A.zones.filter(z=>String(z.name||'').trim()).map(z=>({name:z.name.trim(),sedan:z.sedan,van:z.van})),updatedAt:Date.now()});
+      try{await setDoc(doc(db,'settings','apply'),out);A.zones=out.zones;msg.className='msg ok';msg.textContent='اتحفظ ✓';draw()}catch(e){msg.className='msg err';msg.textContent='ما اتحفظش ('+(e.code||'')+')'}};
+    box.appendChild(sv);box.appendChild(msg);
+    const lk=el('div','card');lk.style.marginTop='12px';lk.appendChild(el('div','sub','رابط التقديم:'));const lt=el('div','',SITE+'#jobs');lt.dir='ltr';lt.style.wordBreak='break-all';lk.appendChild(lt);
+    lk.appendChild(el('div','note','لتجربة التقديم افتح الرابط من نافذة خاصة (Incognito) مش من حسابك. ولازم يكون تسجيل الدخول المجهول مفعّل في Firebase (Authentication ثم Sign-in method ثم Anonymous).'));box.appendChild(lk)}
+}
+
+/* ---------- طلبات التوظيف (للمشرف) ---------- */
+function openAppDocs(id,rec){
+  modal((b,close)=>{b.appendChild(el('p','sub','جاري التحميل…'));
+    Promise.all(APP_KINDS.map(k=>getDoc(doc(db,'appDocs',id+'_'+k[0])).then(sn=>[k,sn.exists()?sn.data().data:null]).catch(()=>[k,null]))).then(res=>{b.textContent='';
+      res.forEach(r=>{b.appendChild(el('div','sub',r[0][1]));if(r[1]){const im=document.createElement('img');im.src=r[1];im.style.marginBottom='10px';b.appendChild(im)}else b.appendChild(el('div','note','مفيش صورة.'))});
+      [['dlExpiry','رخصة القيادة'],['vlExpiry','رخصة السيارة']].forEach(f=>{if(rec[f[0]]){const ex=rec[f[0]]<today;b.appendChild(el('div','msg '+(ex?'err':'ok'),f[1]+': تنتهي '+rec[f[0]]+(ex?' (منتهية!)':'')))}});
+      const dl=el('button','','🗑 امسح الصور دي نهائياً');dl.style.cssText+='width:100%;margin-top:10px';
+      dl.onclick=async()=>{if(!confirm('تمسح صور الأوراق نهائياً؟'))return;try{for(const k of APP_KINDS)await deleteDoc(doc(db,'appDocs',id+'_'+k[0]));close()}catch(e){alert('ما اتمسحتش')}};b.appendChild(dl);
+      const cl=el('button','pri','إغلاق');cl.style.cssText+='width:100%;margin-top:8px';cl.onclick=close;b.appendChild(cl)})})}
+function applicationsView(u){
+  clear();setActive('apps');header('طلبات التوظيف','المتقدمين من صفحة التقديم: تواصل، وقبول أو رفض');
+  let A=JSON.parse(JSON.stringify(APPLY_DEF)),L=[],flt='all';const top=el('div'),list=el('div');
+  getDoc(doc(db,'settings','apply')).then(sn=>{if(sn.exists())A=Object.assign(A,sn.data());draw()}).catch(()=>{});
+  const STS=['جديد','اتواصلنا','قايمة انتظار','مقبول','مرفوض','غير مطابق'],SC={'جديد':'var(--info)','اتواصلنا':'var(--warn)','قايمة انتظار':'var(--mut)','مقبول':'var(--ok)','مرفوض':'var(--bad)','غير مطابق':'var(--bad)'};
+  app.appendChild(top);app.appendChild(list);
+  const when=t=>t?new Date(t).toLocaleDateString('ar-EG')+' '+new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+  const fillT=(t,x)=>String(t||'').replace(/\{name\}/g,x.name||'').replace(/\{zone\}/g,x.zone||'').replace(/\{vehicle\}/g,x.vehicle||'');
+  unsubs.push(onSnapshot(collection(db,'applications'),sn=>{L=sn.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>(b.at||0)-(a.at||0));draw()},e=>{list.textContent='مقدرتش أقرأ الطلبات: '+e.code}));
+  function draw(){
+    top.textContent='';const cnt={};STS.forEach(k=>cnt[k]=0);L.forEach(x=>{cnt[x.status||'جديد']=(cnt[x.status||'جديد']||0)+1});
+    const st=el('div','stats');[['طلبات',L.length],['جديد',cnt['جديد']],['اتواصلنا',cnt['اتواصلنا']],['قايمة انتظار',cnt['قايمة انتظار']],['مقبول',cnt['مقبول']],['مرفوض',cnt['مرفوض']]].forEach(x=>st.appendChild(statCard(x[0],x[1])));top.appendChild(st);
+    const fl=document.createElement('select');fl.style.cssText=SELCSS+';max-width:240px;margin:8px 0';[['all','كل الطلبات']].concat(STS.map(k=>[k,k])).forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];fl.appendChild(op)});fl.value=flt;fl.onchange=()=>{flt=fl.value;draw()};top.appendChild(fl);
+    list.textContent='';const pk=x=>String(x.phone||'').slice(-10),pc={};L.forEach(x=>{pc[pk(x)]=(pc[pk(x)]||0)+1});
+    const V=L.filter(x=>flt==='all'||(x.status||'جديد')===flt);if(!V.length)list.appendChild(el('p','sub','مفيش طلبات.'));
+    V.forEach(x=>{const c=el('div','card'),hd=el('div','nmc');hd.appendChild(el('b','',x.name));const ch=el('span','note',x.status||'جديد');ch.style.cssText='border:1px solid '+(SC[x.status||'جديد'])+';color:'+SC[x.status||'جديد']+';border-radius:12px;padding:1px 10px';hd.appendChild(ch);hd.appendChild(el('span','note',when(x.at)));c.appendChild(hd);
+      const ln=t=>{const d=el('div','note',t);d.style.marginTop='4px';d.style.fontSize='13px';c.appendChild(d);return d};
+      ln('📞 '+(x.phone||'—')+'   ·   واتساب: '+(x.whatsapp||'—')+'   ·   السن: '+(x.age||'—'));
+      ln('📍 '+x.zone+'  ·  🚗 '+x.vehicle+(x.model?' — '+x.model+(x.year?' ('+x.year+')':''):'')+(x.referrer?'  ·  رشّحه: '+x.referrer:''));
+      ln('الإتاحة وقت التقديم: '+(x.avail==='open'?'✅ متاحة':x.avail==='soon'?'⏳ هتتفتح '+(x.from||''):'⛔ مقفولة')+(x.carOK===false?'  ·  ⛔ عمر العربية':'')+(x.ageOK===false?'  ·  ⛔ السن':''));
+      if(pc[pk(x)]>1)ln('⚠️ رقم التليفون ده متكرر في '+pc[pk(x)]+' طلبات.').style.color='var(--warn)';
+      if(x.stage==='docs'){const ex=[];if(x.dlExpiry&&x.dlExpiry<today)ex.push('رخصة القيادة منتهية');if(x.vlExpiry&&x.vlExpiry<today)ex.push('رخصة السيارة منتهية');ln('📎 الأوراق وصلت'+(ex.length?'  ·  ⚠️ '+ex.join('، '):'')).style.color=ex.length?'var(--bad)':'var(--ok)'}else ln('لسه ما رفعش الأوراق.');
+      const ac=el('div','ract');ac.style.marginTop='8px';
+      const sel=document.createElement('select');sel.style.cssText=SELCSS+';width:auto;margin:0;padding:6px 8px';STS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o)});sel.value=x.status||'جديد';sel.onchange=()=>updateDoc(doc(db,'applications',x.id),{status:sel.value,decidedAt:Date.now()}).catch(()=>alert('ما اتحفظش'));ac.appendChild(sel);
+      const wa=(label,tpl,newSt,confirmMsg)=>{const url=waLink(x.whatsapp||x.phone,fillT(A[tpl]||APPLY_DEF[tpl],x)),b=el('button','sm',label);b.disabled=!url;
+        b.onclick=()=>{if(confirmMsg&&!confirm(confirmMsg))return;window.open(url,'_blank');if(newSt&&(x.status||'جديد')!==newSt)updateDoc(doc(db,'applications',x.id),{status:newSt,decidedAt:Date.now()}).catch(()=>{})};ac.appendChild(b)};
+      wa('📲 تواصل','tplContact',(x.status||'جديد')==='جديد'?'اتواصلنا':null);wa('✅ قبول','tplAccept','مقبول','تبعت رسالة القبول وتعلّم الطلب "مقبول"؟');wa('⛔ رفض','tplReject','مرفوض','تبعت رسالة الرفض وتعلّم الطلب "مرفوض"؟');wa('⏳ انتظار','tplWait','قايمة انتظار');
+      if(x.stage==='docs'){const d=el('button','sm','📎 الأوراق');d.onclick=()=>openAppDocs(x.id,x);ac.appendChild(d)}
+      const dl=el('button','sm','🗑 حذف الطلب');dl.onclick=async()=>{if(!confirm('تمسح الطلب وأوراقه نهائياً؟'))return;try{for(const k of APP_KINDS)await deleteDoc(doc(db,'appDocs',x.id+'_'+k[0]));await deleteDoc(doc(db,'applications',x.id))}catch(e){alert('ما اتمسحش')}};ac.appendChild(dl);c.appendChild(ac);
+      const nt=el('input');nt.placeholder='ملاحظة عن المتقدم';nt.value=x.note||'';nt.style.marginTop='8px';nt.onchange=()=>updateDoc(doc(db,'applications',x.id),{note:nt.value}).catch(()=>alert('ما اتحفظش'));c.appendChild(nt);list.appendChild(c)});
+    const cc=el('div','card');cc.appendChild(el('h2','','مسح أوراق المرفوضين'));cc.appendChild(el('div','note','بيمسح صور الأوراق (مش بيانات الطلب) للمرفوضين وغير المطابقين الأقدم من عدد الأيام ده، عشان خصوصية المتقدمين والمساحة.'));
+    const dn=el('input');dn.type='number';dn.min='1';dn.value='14';dn.style.maxWidth='140px';const cb=el('button','','🗑 امسح'),m=el('div','msg');
+    cb.onclick=async()=>{const n=parseInt(dn.value,10);if(!(n>=1)||!confirm('تمسح أوراق المرفوضين الأقدم من '+n+' يوم؟'))return;const cut=Date.now()-n*864e5;let k=0;m.textContent='جاري المسح…';
+      try{for(const x of L){if((x.status==='مرفوض'||x.status==='غير مطابق')&&(x.at||0)<cut){for(const kd of APP_KINDS)await deleteDoc(doc(db,'appDocs',x.id+'_'+kd[0]));k++}}m.textContent='اتمسحت أوراق '+k+' متقدم.'}catch(e){m.textContent='حصل خطأ: '+(e.code||'')}};
+    cc.appendChild(dn);cc.appendChild(cb);cc.appendChild(m);list.appendChild(cc)}
+}
+
 /* ---------- الإيميل ما اتفعلش (للمشرف) ---------- */
 function verifyView(u){
   clear();header('تفعيل إيميل المشرف',u.email);
@@ -1257,8 +1426,10 @@ function verifyView(u){
   c.appendChild(r);c.appendChild(s);c.appendChild(m);app.appendChild(c);
 }
 
+let jobsShown=false;
 async function route(u){
-  if(location.hash==='#jobs'){setShell(null);shell.className='shell auth pub';return jobsPublic(u)}
+  if(location.hash==='#jobs'){setShell(null);shell.className='shell auth pub';jobsShown=true;return jobsPublic(u&&!u.isAnonymous?u:null)}
+  jobsShown=false;if(u&&u.isAnonymous)u=null;
   if(!u){setShell(null);return authView()}
   const isA=(u.email||'').toLowerCase()===ADMIN;
   try{const sd=await getDoc(doc(db,'users',u.uid));ME=sd.exists()?sd.data():{}}catch(e){ME={}}
@@ -1266,7 +1437,7 @@ async function route(u){
   setShell(u,isA?'admin':'rep');
   return isA?adminView(u):repView(u)}
 window.addEventListener('hashchange',()=>route(auth.currentUser));
-onAuthStateChanged(auth,u=>{if(!registering)route(u)});
+onAuthStateChanged(auth,u=>{if(registering)return;if(jobsShown&&location.hash==='#jobs'&&u&&u.isAnonymous)return;route(u)});
 </script>
 </body>
 </html>
