@@ -226,8 +226,8 @@ async function loadPricing(){
   const nn=x=>(x===''||x==null||isNaN(parseFloat(x)))?null:parseFloat(x);
   try{const sn=await getDoc(doc(db,'settings','pricing'));if(sn.exists()){const v=sn.data();
     return {zones:(v.zones||[]).map(z=>({name:z.name,sedan:nn(z.sedan!=null?z.sedan:z.price),van:nn(z.van),idleSedan:nn(z.idleSedan!=null?z.idleSedan:z.idle),idleVan:nn(z.idleVan)})),
-      idleSedan:nn(v.idleSedan!=null?v.idleSedan:v.idle)||0,idleVan:nn(v.idleVan)||0,daySedan:nn(v.daySedan),dayVan:nn(v.dayVan)}}}catch(e){}
-  return {zones:[],idleSedan:0,idleVan:0,daySedan:null,dayVan:null}}
+      idleSedan:nn(v.idleSedan!=null?v.idleSedan:v.idle)||0,idleVan:nn(v.idleVan)||0,daySedan:nn(v.daySedan),dayVan:nn(v.dayVan),doubleUnits:nn(v.doubleUnits)!=null?nn(v.doubleUnits):2}}}catch(e){}
+  return {zones:[],idleSedan:0,idleVan:0,daySedan:null,dayVan:null,doubleUnits:2}}
 function zoneInfo(P,name,veh){const n=norm(name),z=(P.zones||[]).find(x=>norm(x.name)===n),van=veh==='فان',gI=van?P.idleVan:P.idleSedan;
   if(!z)return {found:false,price:0,idle:gI||0};
   const pr=(van?z.van:z.sedan)!=null?(van?z.van:z.sedan):(van?P.dayVan:P.daySedan),id=van?z.idleVan:z.idleSedan;
@@ -310,16 +310,16 @@ async function accountView(uid,name,back){
     breakdown(out,'ملخص الفترة',[['حضر واشتغل',n.present,'var(--ok)'],['أيدل (محسوب حضور)',n.idle,'var(--warn)'],['غياب',n.absent,'var(--bad)'],['إجازة',n.off,'var(--info)']],pct(att,tot),'نسبة الحضور',
       [['نسبة الحضور (شامل الأيدل)',pct(att,tot),'var(--ok)'],['نسبة الغياب',pct(n.absent,tot),'var(--bad)'],['نسبة تشغيل المنتور (من أيام الشغل)',pct(n.mentor,n.present),'var(--info)']]);
     if(P.zones.length){
-      const wz={};let idleDays=0,idleTot=0,workDays=0,miss=false;
+      const wz={};let idleDays=0,idleTot=0,workDays=0,dbl=0,miss=false;
       rs.forEach(r=>{const k=catOf(r);if(k!=='present'&&k!=='idle')return;const zn=r.zone||prof.zone||'',vh=r.vehicle||prof.vehicle||'',zi=zoneInfo(P,zn,vh);
         if(!zi.found)miss=true;
-        if(k==='present'){workDays++;const key=(zn||'منطقة غير محددة')+'|'+(vh||'—'),e=wz[key]||(wz[key]={zn:zn||'منطقة غير محددة',vh:vh||'—',days:0,price:zi.price,found:zi.found});e.days++}
+        if(k==='present'){const u2=r.cycle==='A+B'?(P.doubleUnits!=null?P.doubleUnits:2):1;workDays+=u2;if(u2!==1)dbl++;const key=(zn||'منطقة غير محددة')+'|'+(vh||'—'),e=wz[key]||(wz[key]={zn:zn||'منطقة غير محددة',vh:vh||'—',days:0,price:zi.price,found:zi.found});e.days+=u2}
         else{idleDays++;idleTot+=zi.idle}});
       let workTot=0;const er=Object.keys(wz).map(k=>{const e=wz[k],t=e.days*e.price;workTot+=t;return [e.zn+(e.found?'':' ⚠️'),e.vh,e.days,e.found?money(e.price):'—',money(t)]});
       const h=el('h2','','حساب الأيام (تقديري)');h.style.margin='14px 0 8px';out.appendChild(h);
-      const es=el('div','stats');[['أجر أيام الشغل ('+workDays+' يوم)',money(workTot)],['أجر أيام الأيدل ('+idleDays+' يوم)',money(idleTot)],['المجموع',money(workTot+idleTot)]].forEach(x=>es.appendChild(statCard(x[0],x[1])));out.appendChild(es);
+      const es=el('div','stats');[['أجر أيام الشغل ('+workDays+' يوم'+(dbl?'، منها '+dbl+' يوم سيكلين':'')+')',money(workTot)],['أجر أيام الأيدل ('+idleDays+' يوم)',money(idleTot)],['المجموع',money(workTot+idleTot)]].forEach(x=>es.appendChild(statCard(x[0],x[1])));out.appendChild(es);
       if(er.length)tableCard(out,'',['المنطقة','العربية','أيام الشغل','سعر اليوم','الإجمالي'],er);
-      out.appendChild(el('div','note',(miss?'⚠️ فيه أيام من غير منطقة أو نوع عربية أو سعر معروف ('+(me?'اختار منطقتك وعربيتك من فوق':'راجع منطقة وعربية المندوب')+'). ':'')+'الحساب تقديري بالأسعار الحالية، وأيام الأيدل بتتحسب لوحدها. الخصومات والحوافز بتتحدد من الإدارة.'))}
+      out.appendChild(el('div','note',(miss?'⚠️ فيه أيام من غير منطقة أو نوع عربية أو سعر معروف ('+(me?'اختار منطقتك وعربيتك من فوق':'راجع منطقة وعربية المندوب')+'). ':'')+'الحساب تقديري بالأسعار الحالية، وأيام الأيدل بتتحسب لوحدها. والسيكلين (A+B) بيتحسبوا '+(P.doubleUnits!=null?P.doubleUnits:2)+' أيام. الخصومات والحوافز بتتحدد من الإدارة.'))}
     tableCard(out,'الأيام',['التاريخ','الحالة','بكرا','سلفة','إنهاء العمل','منتور'],rs.map(r=>[r.date,stLabel(r),r.tomorrow==='yes'?'جاي':r.tomorrow==='no'?'مش جاي':'—',
       r.advance>0?r.advance+' ('+(r.advanceStatus==='approved'?'موافق':r.advanceStatus==='rejected'?'مرفوض':'منتظر')+')':'—',r.ended?'خلّص':'—',r.mentor?'✔':(r.mentor===false?'✘':'—')]))
   }
@@ -376,6 +376,7 @@ async function repView(u,dt){
         const zs=document.createElement('select');zs.style.cssText=SELCSS;zs.style.marginTop='8px';[['','اختار المنطقة']].concat(P.zones.map(z=>[z.name,z.name])).forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];zs.appendChild(op)});
         zs.value=d.zone;zs.onchange=()=>{d.zone=zs.value;draw()};zc.appendChild(zs);
         if(d.zone&&d.vehicle){const zi=zoneInfo(P,d.zone,d.vehicle);
+          if(d.work==='A+B'&&zi.found)zc.appendChild(el('div','note','السيكلين (A+B) بيتحسبوا '+(P.doubleUnits!=null?P.doubleUnits:2)+' أيام: '+money(zi.price*(P.doubleUnits!=null?P.doubleUnits:2))));
           zc.appendChild(el('div','msg '+(zi.found?'ok':'err'),zi.found?'سعر اليوم ('+d.vehicle+') في '+d.zone+': '+money(zi.price)+(zi.idle?' — الأيدل: '+money(zi.idle):''):'مفيش سعر '+d.vehicle+' للمنطقة دي لسه، كلّم الإدارة.'))}}
       app.appendChild(zc)}
     if(date===todayStr){
@@ -1071,16 +1072,17 @@ function suggestView(u,tab){
 /* ---------- المناطق والتسعير (للمشرف) ---------- */
 function pricingView(u){
   clear();setActive('pricing');header('المناطق والتسعير','سعر اليوم لكل منطقة حسب نوع العربية (سيدان أو فان)، وسعر اليوم الأيدل');
-  let P={zones:[],idleSedan:'',idleVan:'',daySedan:'',dayVan:''};const box=el('div'),msg=el('div','msg');app.appendChild(box);
+  let P={zones:[],idleSedan:'',idleVan:'',daySedan:'',dayVan:'',doubleUnits:2};const box=el('div'),msg=el('div','msg');app.appendChild(box);
   getDoc(doc(db,'settings','pricing')).then(sn=>{if(sn.exists()){const v=sn.data();
-    P.idleSedan=v.idleSedan!=null?v.idleSedan:(v.idle!=null?v.idle:'');P.idleVan=v.idleVan!=null?v.idleVan:'';P.daySedan=v.daySedan!=null?v.daySedan:'';P.dayVan=v.dayVan!=null?v.dayVan:'';
+    P.idleSedan=v.idleSedan!=null?v.idleSedan:(v.idle!=null?v.idle:'');P.idleVan=v.idleVan!=null?v.idleVan:'';P.daySedan=v.daySedan!=null?v.daySedan:'';P.dayVan=v.dayVan!=null?v.dayVan:'';P.doubleUnits=v.doubleUnits!=null?v.doubleUnits:2;
     P.zones=(v.zones||[]).map(z=>({name:z.name||'',sedan:z.sedan!=null?z.sedan:(z.price!=null?z.price:''),van:z.van!=null?z.van:'',idleSedan:z.idleSedan!=null?z.idleSedan:(z.idle!=null?z.idle:''),idleVan:z.idleVan!=null?z.idleVan:''}))}}).catch(()=>{}).then(draw);
   const num=x=>{const n=parseFloat(x);return isNaN(n)?'':n};
   function draw(){
     box.textContent='';const c=el('div','card');c.appendChild(el('h2','','الأسعار الافتراضية (سعر اليوم وسعر الأيدل)'));
     c.appendChild(el('div','note','بتتطبق على أي منطقة سايب خانة السعر بتاعتها فاضية. ولو منطقة ليها سعر خاص، سعرها هو اللي بيمشي.'));
     const gr=el('div','jrow');gr.style.marginTop='8px';
-    [['daySedan','سعر اليوم سيدان (ج)'],['dayVan','سعر اليوم فان (ج)'],['idleSedan','سعر الأيدل سيدان (ج)'],['idleVan','سعر الأيدل فان (ج)']].forEach(f=>{const x=el('input');x.type='number';x.min='0';x.placeholder=f[1];x.value=P[f[0]];x.oninput=()=>{P[f[0]]=x.value};gr.appendChild(x)});c.appendChild(gr);box.appendChild(c);
+    [['daySedan','سعر اليوم سيدان (ج)'],['dayVan','سعر اليوم فان (ج)'],['idleSedan','سعر الأيدل سيدان (ج)'],['idleVan','سعر الأيدل فان (ج)']].forEach(f=>{const x=el('input');x.type='number';x.min='0';x.placeholder=f[1];x.value=P[f[0]];x.oninput=()=>{P[f[0]]=x.value};gr.appendChild(x)});c.appendChild(gr);
+    const du=el('div','sub','لو المندوب اشتغل سيكلين (A+B) في يوم، يتحسب كام يوم؟');du.style.marginTop='10px';c.appendChild(du);const dx=el('input');dx.type='number';dx.min='1';dx.step='0.5';dx.value=P.doubleUnits;dx.style.maxWidth='140px';dx.oninput=()=>{P.doubleUnits=dx.value};c.appendChild(dx);box.appendChild(c);
     const c2=el('div','card');c2.appendChild(el('h2','','المناطق'));
     P.zones.forEach((z,i)=>{const g=el('div','jrow');
       [['name','اسم المنطقة','text'],['sedan','سعر اليوم سيدان (فاضي = الافتراضي)','number'],['van','سعر اليوم فان (فاضي = الافتراضي)','number'],['idleSedan','أيدل سيدان (فاضي = الافتراضي)','number'],['idleVan','أيدل فان (فاضي = الافتراضي)','number']].forEach(f=>{const x=el('input');x.type=f[2];x.placeholder=f[1];x.value=z[f[0]]==null?'':z[f[0]];x.oninput=()=>{z[f[0]]=x.value};g.appendChild(x)});
@@ -1091,7 +1093,7 @@ function pricingView(u){
     sv.onclick=async()=>{const zs=P.zones.map(z=>({name:String(z.name||'').trim(),sedan:num(z.sedan),van:num(z.van),idleSedan:num(z.idleSedan),idleVan:num(z.idleVan)})).filter(z=>z.name);
       const names=zs.map(z=>norm(z.name));if(new Set(names).size!==names.length){msg.className='msg err';msg.textContent='فيه منطقتين بنفس الاسم.';return}
       msg.className='msg';msg.textContent='جاري الحفظ…';
-      try{await setDoc(doc(db,'settings','pricing'),{zones:zs,idleSedan:num(P.idleSedan),idleVan:num(P.idleVan),daySedan:num(P.daySedan),dayVan:num(P.dayVan),updatedAt:Date.now()});P.zones=zs;msg.className='msg ok';msg.textContent='اتحفظ ✓';draw()}catch(e){msg.className='msg err';msg.textContent='ما اتحفظش ('+(e.code||'')+')'}};
+      try{await setDoc(doc(db,'settings','pricing'),{zones:zs,idleSedan:num(P.idleSedan),idleVan:num(P.idleVan),daySedan:num(P.daySedan),dayVan:num(P.dayVan),doubleUnits:(num(P.doubleUnits)===''?2:num(P.doubleUnits)),updatedAt:Date.now()});P.zones=zs;msg.className='msg ok';msg.textContent='اتحفظ ✓';draw()}catch(e){msg.className='msg err';msg.textContent='ما اتحفظش ('+(e.code||'')+')'}};
     box.appendChild(sv);box.appendChild(msg);
   }
 }
